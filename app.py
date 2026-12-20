@@ -1,4 +1,4 @@
-# app.py - Toàn bộ xử lý nằm ở Python (Flask), không còn dùng JavaScript
+# app.py - Toàn bộ xử lý nằm ở Python (Flask)
 import unicodedata
 
 from flask import Flask, render_template, request
