@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vietnam Music Ranking</title>
+    <!-- url_for('static', ...) là cú pháp Jinja2 của Flask: tự tạo đường dẫn tới thư mục static/ -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+
+  <body id="home">
+    <!-- THANH ĐIỀU HƯỚNG -->
+    <header>
+      <div class="logo">VMR</div>
+      <nav>
+        <a href="#home">Trang chủ</a>
+        <a href="#top-mv">Top MV</a>
+        <a href="#top-singers">Top ca sĩ</a>
+      </nav>
+    </header>
+
+    <!-- Form gửi dữ liệu lên Flask bằng phương thức GET (hiện trên thanh địa chỉ).
+         Các ô nhập/chọn bên dưới nối với form này nhờ thuộc tính form="filter-form". -->
+    <form id="filter-form" method="get" action="{{ url_for('home') }}#top-mv"></form>
+
+    <!-- TRANG CHỦ + Ô TÌM KIẾM -->
+    <section class="hero">
+      <h1>VIETNAM MUSIC RANKING</h1>
+      <p>Khám phá bảng xếp hạng âm nhạc Việt Nam</p>
+
+      <div class="search-box">
+        <input
+          type="text"
+          name="q"
+          form="filter-form"
+          value="{{ keyword }}"
+          placeholder="Nhập tên bài hát hoặc ca sĩ (không dấu cũng được)..."
+        />
+        <button type="submit" form="filter-form">Tìm kiếm</button>
+      </div>
+    </section>
+
+    <main>
+      <!-- TOP MV -->
+      <section id="top-mv">
+        <div class="section-title">
+          <h2>TOP MV NỔI BẬT</h2>
+
+          <div class="filters">
+            <select name="year" form="filter-form">
+              <option value="all">Tất cả các năm</option>
+              {% for y in years %}
+              <option value="{{ y }}" {% if selected_year == y|string %}selected{% endif %}>{{ y }}</option>
+              {% endfor %}
+            </select>
+
+            <select name="sort" form="filter-form">
+              <option value="high" {% if selected_sort == 'high' %}selected{% endif %}>Lượt xem cao nhất</option>
+              <option value="low" {% if selected_sort == 'low' %}selected{% endif %}>Lượt xem thấp nhất</option>
+            </select>
+
+            <button type="submit" form="filter-form" class="filter-btn">Lọc</button>
+          </div>
+        </div>
+
+        <p id="result-count">Tìm thấy {{ songs|length }} MV</p>
+
+        <div class="music-list">
+          {% for song in songs %}
+          <div class="music-card">
+            <span class="rank">{{ '%02d'|format(loop.index) }}</span>
+            <div class="music-info">
+              <h3>{{ song.name }}</h3>
+              <p>Ca sĩ: {{ song.singer }}</p>
+              <small>{{ song.year }} | {{ '{:,}'.format(song.views).replace(',', '.') }} lượt xem</small>
+            </div>
+          </div>
+          {% else %}
+          <p>Không tìm thấy MV!</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- TOP CA SĨ -->
+      <section id="top-singers">
+        <h2>TOP CA SĨ</h2>
+        <p class="section-description">
+          Xếp hạng ca sĩ theo tổng lượt xem các MV (MV hợp tác được tính cho từng ca sĩ)
+        </p>
+
+        <div id="singer-list">
+          {% for singer in singers %}
+          <div class="singer-card">
+            <span class="rank">{{ '%02d'|format(loop.index) }}</span>
+            <div>
+              <h3>{{ singer.name }}</h3>
+              <p>{{ singer.total_songs }} MV</p>
+              <small>{{ '{:,}'.format(singer.total_views).replace(',', '.') }} lượt xem</small>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Vietnam Music Ranking - Personal Project</p>
+    </footer>
+  </body>
+</html>
